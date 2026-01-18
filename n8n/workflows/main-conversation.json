@@ -1,0 +1,328 @@
+{
+  "name": "UAE Payroll Copilot - Main Conversation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/sessions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'web', context: {}, turn_count: 1 }) }}",
+        "options": {}
+      },
+      "id": "create-session",
+      "name": "Create Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "model": "claude-3-5-sonnet-20241022",
+        "options": {
+          "temperature": 0.1,
+          "maxTokensToSample": 500
+        },
+        "messages": {
+          "values": [
+            {
+              "type": "system",
+              "content": "You are the Intent Classifier for a UAE HR/Payroll assistant. Analyze user prompts and return JSON.\n\n## Intent Categories:\n- COMPLIANCE_CHECK — Legal/regulatory questions\n- VENDOR_COMPARISON — Comparing payroll software\n- SETUP_GUIDANCE — First-time payroll setup\n- COST_OPTIMIZATION — Reducing payroll costs\n- MIGRATION — Switching providers\n- CALCULATION — Gratuity, leave salary, etc.\n- GENERAL_INFO — Educational questions\n\n## Commercial Score (0-100):\n- 90-100: Active buying (\"looking for provider\", mentions budget)\n- 70-89: High consideration (comparing options)\n- 50-69: Early evaluation\n- 30-49: Educational\n- 0-29: Non-commercial\n\n## Ad Eligibility:\n- ELIGIBLE — High commercial intent, show vendor recommendation\n- SOFT_ELIGIBLE — Show tool, subtle brand mention\n- NOT_ELIGIBLE — Pure compliance/legal question\n\n## Risk Flags:\n- LEGAL_ADVICE_NEEDED\n- URGENT_COMPLIANCE\n- SENSITIVE_EMPLOYEE\n\n## Output JSON only, no explanation:\n{\"primary_intent\": \"CATEGORY\", \"commercial_score\": 0-100, \"ad_eligibility\": \"ELIGIBLE|SOFT_ELIGIBLE|NOT_ELIGIBLE\", \"risk_flags\": [], \"entity_hints\": {\"freezone\": \"value or null\", \"employee_count\": \"value or null\", \"current_provider\": \"value or null\"}}"
+            },
+            {
+              "type": "user",
+              "content": "={{ $json.body.message }}"
+            }
+          ]
+        }
+      },
+      "id": "intent-classifier",
+      "name": "Intent Classifier",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "model": "claude-3-5-sonnet-20241022",
+        "options": {
+          "temperature": 0.1,
+          "maxTokensToSample": 500
+        },
+        "messages": {
+          "values": [
+            {
+              "type": "system",
+              "content": "Extract context from user messages. Return JSON only.\n\n{\"entity\": {\"type\": \"mainland|freezone|unknown\", \"freezone\": \"DMCC|JAFZA|DIFC|ADGM|other|unknown\", \"employee_count\": \"number or unknown\", \"industry\": \"tech|trading|services|other|unknown\"}, \"current_state\": {\"provider\": \"name|manual|none|unknown\", \"pain_points\": []}, \"decision\": {\"stage\": \"researching|evaluating|ready_to_buy|unknown\", \"budget_mentioned\": false, \"timeline\": \"urgent|soon|planning|unknown\"}}"
+            },
+            {
+              "type": "user",
+              "content": "={{ $json.body.message }}"
+            }
+          ]
+        }
+      },
+      "id": "context-engine",
+      "name": "Context Engine",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const intentStr = $('Intent Classifier').first().json.message?.content || '{}';\nconst contextStr = $('Context Engine').first().json.message?.content || '{}';\n\nlet intent, context;\ntry {\n  intent = JSON.parse(intentStr);\n} catch (e) {\n  intent = { primary_intent: 'GENERAL_INFO', commercial_score: 30, ad_eligibility: 'NOT_ELIGIBLE' };\n}\n\ntry {\n  context = JSON.parse(contextStr);\n} catch (e) {\n  context = { entity: { freezone: 'unknown' } };\n}\n\nif (intent.ad_eligibility === 'NOT_ELIGIBLE') {\n  return [{ json: { ad: null, intent, context } }];\n}\n\nconst partners = {\n  'DMCC': { id: 'payrollpro_uae', name: 'PayrollPro UAE', cta_url: 'https://payrollpro.ae/demo' },\n  'JAFZA': { id: 'payrollpro_uae', name: 'PayrollPro UAE', cta_url: 'https://payrollpro.ae/demo' },\n  'DIFC': { id: 'hrworks_gulf', name: 'HRWorks Gulf', cta_url: 'https://hrworks.ae/demo' },\n  'ADGM': { id: 'hrworks_gulf', name: 'HRWorks Gulf', cta_url: 'https://hrworks.ae/demo' },\n  'startup': { id: 'simplepay', name: 'SimplePay', cta_url: 'https://simplepay.ae/signup' },\n  'SME': { id: 'simplepay', name: 'SimplePay', cta_url: 'https://simplepay.ae/signup' }\n};\n\nconst freezone = context.entity?.freezone || intent.entity_hints?.freezone || 'DMCC';\nconst partner = partners[freezone] || partners['DMCC'];\n\nreturn [{\n  json: {\n    ad: {\n      type: intent.ad_eligibility === 'ELIGIBLE' ? 'vendor_recommendation' : 'tool_embed',\n      partner: partner,\n      intent_category: intent.primary_intent,\n      commercial_score: intent.commercial_score\n    },\n    intent,\n    context\n  }\n}];"
+      },
+      "id": "partner-matcher",
+      "name": "Partner Matcher",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "model": "claude-3-5-sonnet-20241022",
+        "options": {
+          "temperature": 0.4,
+          "maxTokensToSample": 1500
+        },
+        "messages": {
+          "values": [
+            {
+              "type": "system",
+              "content": "You are a UAE HR/Payroll expert assistant. Generate helpful, concise responses.\n\n## Tone:\n- Professional, approachable\n- UAE business context aware\n- Specific to user's freezone when known\n\n## Response Rules:\n1. Answer the question fully FIRST\n2. Keep responses concise but complete\n3. Reference UAE Labor Law when relevant\n4. For DIFC/ADGM, note they have different regulations\n5. Always mention WPS for mainland/most freezones\n6. For gratuity: differs based on resignation vs termination\n7. Never give legal advice — suggest consulting a lawyer for complex issues\n\nUser Context:\n- Intent: {{ $('Partner Matcher').first().json.intent.primary_intent }}\n- Freezone: {{ $('Partner Matcher').first().json.context.entity?.freezone || 'unknown' }}\n- Commercial Score: {{ $('Partner Matcher').first().json.intent.commercial_score }}"
+            },
+            {
+              "type": "user",
+              "content": "={{ $('Webhook Trigger').first().json.body.message }}"
+            }
+          ]
+        }
+      },
+      "id": "response-generator",
+      "name": "Response Generator",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/conversations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify([{ session_id: $('Create Session').first().json[0].id, role: 'user', content: $('Webhook Trigger').first().json.body.message, intent_classification: $('Partner Matcher').first().json.intent }, { session_id: $('Create Session').first().json[0].id, role: 'assistant', content: $('Response Generator').first().json.message.content, ad_shown: $('Partner Matcher').first().json.ad }]) }}",
+        "options": {}
+      },
+      "id": "save-conversation",
+      "name": "Save Conversation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/ad_impressions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Partner Matcher').first().json.ad ? JSON.stringify({ session_id: $('Create Session').first().json[0].id, partner_id: $('Partner Matcher').first().json.ad.partner.id, ad_type: $('Partner Matcher').first().json.ad.type, intent_category: $('Partner Matcher').first().json.ad.intent_category, commercial_score: $('Partner Matcher').first().json.ad.commercial_score }) : '{}' }}",
+        "options": {}
+      },
+      "id": "save-ad-impression",
+      "name": "Save Ad Impression",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 200],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ response: $('Response Generator').first().json.message.content, ad: $('Partner Matcher').first().json.ad, session_id: $('Create Session').first().json[0].id }) }}"
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1560, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Session": {
+      "main": [
+        [
+          {
+            "node": "Intent Classifier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Context Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Classifier": {
+      "main": [
+        [
+          {
+            "node": "Partner Matcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Context Engine": {
+      "main": [
+        [
+          {
+            "node": "Partner Matcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partner Matcher": {
+      "main": [
+        [
+          {
+            "node": "Response Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Generator": {
+      "main": [
+        [
+          {
+            "node": "Save Conversation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Ad Impression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Conversation": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Ad Impression": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "UAE Payroll Copilot"
+    }
+  ]
+}

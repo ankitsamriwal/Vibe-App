@@ -1,0 +1,193 @@
+{
+  "intents": [
+    {
+      "prompt": "What's the best payroll software for DMCC?",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 85,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "DMCC"
+    },
+    {
+      "prompt": "How to calculate gratuity for 5 years?",
+      "category": "CALCULATION",
+      "commercial_score": 30,
+      "ad_eligibility": "SOFT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Is WPS mandatory for all UAE companies?",
+      "category": "COMPLIANCE_CHECK",
+      "commercial_score": 20,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Moving from Excel to payroll software",
+      "category": "MIGRATION",
+      "commercial_score": 90,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Setting up payroll for new JAFZA company",
+      "category": "SETUP_GUIDANCE",
+      "commercial_score": 85,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "JAFZA"
+    },
+    {
+      "prompt": "What are the differences between DIFC and mainland labor laws?",
+      "category": "COMPLIANCE_CHECK",
+      "commercial_score": 25,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "DIFC"
+    },
+    {
+      "prompt": "I need a payroll solution for my startup with 5 employees",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 90,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "startup"
+    },
+    {
+      "prompt": "How much does payroll software cost in UAE?",
+      "category": "COST_OPTIMIZATION",
+      "commercial_score": 75,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "What is end of service gratuity?",
+      "category": "GENERAL_INFO",
+      "commercial_score": 15,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Compare PayrollPro and HRWorks for ADGM companies",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 95,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "ADGM"
+    },
+    {
+      "prompt": "Can I manage payroll manually without software?",
+      "category": "GENERAL_INFO",
+      "commercial_score": 40,
+      "ad_eligibility": "SOFT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "How to register for WPS?",
+      "category": "COMPLIANCE_CHECK",
+      "commercial_score": 35,
+      "ad_eligibility": "SOFT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Looking for payroll automation for 50 employees",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 92,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "What's the penalty for late salary payment in UAE?",
+      "category": "COMPLIANCE_CHECK",
+      "commercial_score": 20,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "We're switching from Zoho to something else",
+      "category": "MIGRATION",
+      "commercial_score": 88,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "How to calculate leave salary in UAE?",
+      "category": "CALCULATION",
+      "commercial_score": 30,
+      "ad_eligibility": "SOFT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Best HR software for DIFC financial services company",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 90,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "DIFC"
+    },
+    {
+      "prompt": "What documents are needed for new employee onboarding?",
+      "category": "GENERAL_INFO",
+      "commercial_score": 25,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "I have budget of 500 AED per employee for payroll software",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 95,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "How does overtime calculation work in UAE?",
+      "category": "CALCULATION",
+      "commercial_score": 25,
+      "ad_eligibility": "SOFT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Need to reduce payroll processing costs",
+      "category": "COST_OPTIMIZATION",
+      "commercial_score": 80,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "What's gratuity for termination vs resignation?",
+      "category": "CALCULATION",
+      "commercial_score": 20,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Setup payroll for new Dubai mainland company",
+      "category": "SETUP_GUIDANCE",
+      "commercial_score": 85,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "mainland"
+    },
+    {
+      "prompt": "Can employees be paid in foreign currency?",
+      "category": "COMPLIANCE_CHECK",
+      "commercial_score": 30,
+      "ad_eligibility": "NOT_ELIGIBLE",
+      "entity_context": "Any"
+    },
+    {
+      "prompt": "Looking for payroll with Arabic interface",
+      "category": "VENDOR_COMPARISON",
+      "commercial_score": 85,
+      "ad_eligibility": "ELIGIBLE",
+      "entity_context": "Any"
+    }
+  ],
+  "categories": {
+    "COMPLIANCE_CHECK": "Legal/regulatory questions about UAE labor law",
+    "VENDOR_COMPARISON": "Comparing or looking for payroll software",
+    "SETUP_GUIDANCE": "First-time payroll setup guidance",
+    "COST_OPTIMIZATION": "Reducing payroll costs or finding better value",
+    "MIGRATION": "Switching from one provider to another",
+    "CALCULATION": "Gratuity, leave salary, overtime calculations",
+    "GENERAL_INFO": "Educational questions about payroll concepts"
+  },
+  "ad_eligibility_rules": {
+    "ELIGIBLE": "Commercial score >= 70 or explicit vendor comparison/purchase intent",
+    "SOFT_ELIGIBLE": "Commercial score 30-69, show tool or subtle mention",
+    "NOT_ELIGIBLE": "Commercial score < 30 or pure compliance/legal questions"
+  }
+}
